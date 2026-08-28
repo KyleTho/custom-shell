@@ -1,6 +1,4 @@
-# Leash
-
-A minimal Unix shell written in C
+# A minimal Unix shell written in C
 
 FEATURES
 
