@@ -114,6 +114,7 @@ int shell_execute(Command *commands) {
     int status;
     int fd[2];
     int i = 0;
+    int j = 0;
 
     if (commands[1].argv == NULL) {
         if (strcmp(commands[0].argv[0],"cd") == 0) {
@@ -136,7 +137,7 @@ int shell_execute(Command *commands) {
         i++;
     }
     
-    while () {
+    while (j < i) {
         if (cpid == 0) {
             
             if (execvp(commands[i].argv[0], commands[i].argv) == -1) {
@@ -150,6 +151,8 @@ int shell_execute(Command *commands) {
         } else {
             waitpid(cpid, &status, WUNTRACED);
         }
+        
+        j++;
     }
 
     return 1;
