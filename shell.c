@@ -132,12 +132,15 @@ int shell_execute(Command *commands) {
     
     while (commands[i].argv != NULL) {
         
+        
+        
         cpid = fork();
         
         i++;
     }
     
     while (j < i) {
+        
         if (cpid == 0) {
             
             if (execvp(commands[i].argv[0], commands[i].argv) == -1) {
