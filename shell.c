@@ -117,6 +117,7 @@ int shell_execute(Command *commands) {
     int i = 0;
     int j = 0;
     int pipe_value;
+    int previous_fd = 0;
 
     if (commands[1].argv == NULL) {
         if (strcmp(commands[0].argv[0],"cd") == 0) {
@@ -125,33 +126,30 @@ int shell_execute(Command *commands) {
             }
             return 1;
         }
-        else if (strcmp(comamnds[0].argv[0],"exit") == 0) {
+        else if (strcmp(commands[0].argv[0],"exit") == 0) {
             exit(0);
         }
     }
     
-    pipe(fd);
-    
     while (commands[i].argv != NULL) {
         
-        cpid = fork();
-        
-        i++;
-    }
-    
-    while (j < i) {
-        
-        int previous_fd = 0;
-        
-        if commands[j + 1] != NULL {
+        if (commands[i + 1] != NULL) {
             pipe_value = pipe(fd);
         }
         
+        cpid = fork();
+        
         if (cpid == 0) {
             
-            dup2(stdin, previous_fd);
+            dup2(previous_fd, 0);
             if (pipe_value == 0) {
-                dup2(fd[1], );
+                dup2(fd[1], 1);
+            }
+            
+            close(fd[0]);
+            close(fd[1]);
+            if (previous_fd != 0) {
+                close(previous_fd);
             }
             
             if (execvp(commands[i].argv[0], commands[i].argv) == -1) {
@@ -163,8 +161,20 @@ int shell_execute(Command *commands) {
         else if (cpid < 0) {
             fprintf(stderr, "Forking error");
         } else {
-            waitpid(cpid, &status, WUNTRACED);
+            
+            if (previous_fd != 0) {
+                close(previous_fd);
+            }
+            close(fd[1]);
+            previous_fd = fd[0];
         }
+        
+        i++;
+    }
+    
+    while (j < i) {
+        
+        waitpid(-1, &status, WUNTRACED);
         
         j++;
     }
