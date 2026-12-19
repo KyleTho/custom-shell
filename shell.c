@@ -3,6 +3,7 @@
 */
 
 #include "shell.h"
+#include <stdio.h>
 
 //void init();
 char *read_line(void);
@@ -115,6 +116,7 @@ int shell_execute(Command *commands) {
     int fd[2];
     int i = 0;
     int j = 0;
+    int pipe_value;
 
     if (commands[1].argv == NULL) {
         if (strcmp(commands[0].argv[0],"cd") == 0) {
@@ -132,8 +134,6 @@ int shell_execute(Command *commands) {
     
     while (commands[i].argv != NULL) {
         
-        
-        
         cpid = fork();
         
         i++;
@@ -141,7 +141,18 @@ int shell_execute(Command *commands) {
     
     while (j < i) {
         
+        int previous_fd = 0;
+        
+        if commands[j + 1] != NULL {
+            pipe_value = pipe(fd);
+        }
+        
         if (cpid == 0) {
+            
+            dup2(stdin, previous_fd);
+            if (pipe_value == 0) {
+                dup2(fd[1], );
+            }
             
             if (execvp(commands[i].argv[0], commands[i].argv) == -1) {
                 fprintf(stderr, "Unknown commands");
